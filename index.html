@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Responsiva</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      min-height: 100vh;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* HEADER / NAVBAR */
+    header {
+      width: 100%;
+      background: #007aff;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+    }
+
+    .theme-toggle {
+      background: white;
+      color: #007aff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .calculator {
+      background: white;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+      margin-top: 30px;
+    }
+
+    .display {
+      background: #222;
+      color: #fff;
+      font-size: 2rem;
+      text-align: right;
+      padding: 20px;
+      min-height: 60px;
+      word-wrap: break-word;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .result-preview {
+      font-size: 1rem;
+      color: #aaa;
+      text-align: right;
+      margin-top: 5px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 15px;
+    }
+
+    button {
+      font-size: 1.2rem;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #e0e0e0;
+      transition: 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button.operator {
+      background: #ff9500;
+      color: white;
+    }
+
+    button.equal {
+      background: #34c759;
+      color: white;
+      grid-column: span 2;
+    }
+
+    button.clear {
+      background: #ff3b30;
+      color: white;
+    }
+
+    button.backspace {
+      background: #888;
+      color: white;
+    }
+
+    /* Tema Escuro */
+    body.dark {
+      background: #121212;
+      color: #eee;
+    }
+
+    body.dark header {
+      background: #1e1e1e;
+      color: #eee;
+      box-shadow: 0 2px 10px rgba(255,255,255,0.1);
+    }
+
+    body.dark .theme-toggle {
+      background: #333;
+      color: white;
+    }
+
+    body.dark .calculator {
+      background: #1e1e1e;
+      color: #eee;
+      box-shadow: 0 5px 20px rgba(255,255,255,0.1);
+    }
+
+    body.dark .display {
+      background: #000;
+      color: #0f0;
+    }
+
+    body.dark button {
+      background: #333;
+      color: white;
+    }
+
+    body.dark button.operator {
+      background: #ffb700;
+    }
+
+    body.dark button.equal {
+      background: #00c853;
+    }
+
+    @media (max-width: 400px) {
+      header h1 {
+        font-size: 1rem;
+      }
+      .display {
+        font-size: 1.5rem;
+      }
+      button {
+        font-size: 1rem;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER COM NAV -->
+  <header>
+    <h1>Eduardo Riberker - Calculadora Básica</h1> 
+    <button class="theme-toggle" onclick="toggleTheme()">☀ / 🌙</button>
+  </header>
+
+  <!-- CALCULADORA -->
+  <div class="calculator">
+    <div class="display">
+      <div id="display">0</div>
+      <div class="result-preview" id="preview"></div>
+    </div>
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="backspace" onclick="deleteLast()">⌫</button>
+      <button class="operator" onclick="appendValue('/')">÷</button>
+      <button class="operator" onclick="appendValue('*')">×</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button class="operator" onclick="appendValue('-')">-</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('+')">+</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('.')">.</button>
+
+      <button onclick="appendValue('0')">0</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const preview = document.getElementById("preview");
+    const body = document.body;
+
+    function appendValue(value) {
+      if (display.textContent === "0" && value !== ".") {
+        display.textContent = value;
+      } else {
+        display.textContent += value;
+      }
+      updatePreview();
+    }
+
+    function clearDisplay() {
+      display.textContent = "0";
+      preview.textContent = "";
+    }
+
+    function deleteLast() {
+      if (display.textContent.length > 1) {
+        display.textContent = display.textContent.slice(0, -1);
+      } else {
+        display.textContent = "0";
+      }
+      updatePreview();
+    }
+
+    function calculate() {
+      try {
+        display.textContent = eval(display.textContent);
+        preview.textContent = "";
+      } catch {
+        display.textContent = "Erro";
+        preview.textContent = "";
+      }
+    }
+
+    function updatePreview() {
+      try {
+        const result = eval(display.textContent);
+        if (!isNaN(result)) {
+          preview.textContent = "= " + result;
+        } else {
+          preview.textContent = "";
+        }
+      } catch {
+        preview.textContent = "";
+      }
+    }
+
+    function toggleTheme() {
+      body.classList.toggle("dark");
+    }
+
+    // SUPORTE AO TECLADO
+    document.addEventListener("keydown", (event) => {
+      const key = event.key;
+
+      if (!isNaN(key)) {
+        appendValue(key);
+      } else if (["+", "-", "*", "/"].includes(key)) {
+        appendValue(key);
+      } else if (key === ".") {
+        appendValue(".");
+      } else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        calculate();
+      } else if (key === "Backspace") {
+        deleteLast();
+      } else if (key === "Escape") {
+        clearDisplay();
+      }
+    });
+  </script>
+
+</body>
+</html>
